@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birim 1.1 – Etkileşimli Çalışma Materyali | Linux & ROS 2 Ortamı</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --border: #334155;
+    --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8;
+    --ok: #22c55e; --err: #ef4444; --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px; background: var(--bg); color: var(--text);
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; line-height: 1.6;
+  }
+  .container { max-width: 900px; margin: 0 auto; }
+  header {
+    background: linear-gradient(135deg, #0284c7, #3730a3);
+    padding: 24px 28px; border-radius: 14px; margin-bottom: 24px;
+  }
+  header h1 { margin: 0 0 6px; font-size: 1.6rem; }
+  header p { margin: 0; color: #e0f2fe; font-size: 0.95rem; }
+  .score-bar {
+    position: sticky; top: 12px; z-index: 10;
+    background: rgba(30, 41, 59, 0.95); backdrop-filter: blur(8px);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 18px; margin-bottom: 24px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .badge {
+    display: inline-block; padding: 2px 10px; border-radius: 999px;
+    font-size: 0.75rem; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;
+  }
+  .easy { background: #14532d; color: #86efac; }
+  .med { background: #78350f; color: #fde68a; }
+  .hard { background: #7f1d1d; color: #fca5a5; }
+  .section-title {
+    margin: 30px 0 12px; font-size: 1.25rem; color: var(--accent);
+    border-bottom: 1px solid var(--border); padding-bottom: 6px;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px 20px; margin-bottom: 16px;
+  }
+  .q-text { font-weight: 600; margin: 0 0 12px; }
+  code, pre {
+    background: #0f172a; color: #7dd3fc; padding: 2px 6px;
+    border-radius: 5px; font-family: 'Fira Code', Consolas, monospace; font-size: 0.92em;
+  }
+  pre { padding: 12px; overflow-x: auto; border: 1px solid var(--border); }
+  .options { display: grid; gap: 8px; }
+  .opt-btn {
+    text-align: left; background: #0f172a; color: var(--text);
+    border: 1px solid var(--border); padding: 10px 14px; border-radius: 8px;
+    cursor: pointer; font-size: 0.95rem; transition: 0.15s;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: #172554; }
+  .opt-btn.correct { border-color: var(--ok); background: rgba(34,197,94,0.18); color: #bbf7d0; }
+  .opt-btn.wrong { border-color: var(--err); background: rgba(239,68,68,0.18); color: #fecaca; }
+  .feedback {
+    margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 0.9rem; display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: rgba(34,197,94,0.14); border-left: 4px solid var(--ok); color: #dcfce7; }
+  .feedback.err { background: rgba(239,68,68,0.14); border-left: 4px solid var(--err); color: #fee2e2; }
+  .input-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  input[type="text"] {
+    flex: 1; min-width: 220px; background: #0f172a; color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+    font-family: Consolas, monospace; font-size: 0.95rem;
+  }
+  .action-btn {
+    background: var(--accent); color: #0f172a; border: none; border-radius: 8px;
+    padding: 10px 16px; font-weight: 700; cursor: pointer;
+  }
+  .action-btn:hover { opacity: 0.9; }
+  .reset-btn {
+    background: #334155; color: var(--text); border: none; border-radius: 8px;
+    padding: 8px 14px; font-weight: 600; cursor: pointer;
+  }
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .match-col { display: flex; flex-direction: column; gap: 8px; }
+  .match-item {
+    background: #0f172a; border: 1px solid var(--border); color: var(--text);
+    padding: 10px 12px; border-radius: 8px; cursor: pointer; text-align: left;
+  }
+  .match-item.selected { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56,189,248,0.3); }
+  .match-item.matched { border-color: var(--ok); background: rgba(34,197,94,0.15); cursor: default; }
+  @media (max-width: 640px) { .match-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Birim 1.1 – Etkileşimli Çalışma ve Tekrar Testi</h1>
+    <p>Linux Dosya Sistemi, Temel Terminal Komutları ve ROS 2 Ortam Değişkenleri (<code>source</code> &amp; <code>~/.bashrc</code>)</p>
+  </header>
+
+  <div class="score-bar">
+    <div><strong>Toplam Puan:</strong> <span id="score">0</span> / <span id="total">10</span></div>
+    <button class="reset-btn" onclick="location.reload()">Testi Sıfırla</button>
+  </div>
+
+  <!-- SECTION 1: MCQ -->
+  <h2 class="section-title">1. Çoktan Seçmeli Sorular</h2>
+
+  <div class="card" data-q="q1">
+    <span class="badge easy">Kolay</span>
+    <p class="q-text">1. Linux sisteminde ROS 2 Humble temel kurulum dosyaları varsayılan olarak hangi kök alt dizininde bulunur?</p>
+    <div class="options">
+      <button class="opt-btn" onclick="checkMCQ(this, false, 'q1', '/dev klasörü donanım aygıtlarını (kamera, USB sensörler) tutar.')">/dev/ros/humble</button>
+      <button class="opt-btn" onclick="checkMCQ(this, true, 'q1', 'Doğru! Sonradan kurulan büyük sistem yazılımları /opt altında yer alır.')">/opt/ros/humble</button>
+      <button class="opt-btn" onclick="checkMCQ(this, false, 'q1', '/home dizini kullanıcıların kişisel dosyalarını ve çalışma alanlarını (ros2_ws) tutar.')">/home/ros/humble</button>
+    </div>
+    <div class="feedback" id="fb-q1"></div>
+  </div>
+
+  <div class="card" data-q="q2">
+    <span class="badge med">Orta</span>
+    <p class="q-text">2. Terminalde <code>ls -l</code> ile <code>ls -la</code> komutları arasındaki temel fark nedir?</p>
+    <div class="options">
+      <button class="opt-btn" onclick="checkMCQ(this, false, 'q2', 'Her iki komut da izinleri ve boyutları gösterir; fark -a parametresindedir.')">ls -la sadece klasörleri listeler, dosyaları gizler.</button>
+      <button class="opt-btn" onclick="checkMCQ(this, true, 'q2', 'Doğru! -a (all) parametresi nokta (.) ile başlayan gizli dosyaları (örn. .bashrc) ve . / .. dizinlerini de gösterir.')">ls -la, nokta (.) ile başlayan gizli dosyaları ve . / .. girişlerini de listeler.</button>
+      <button class="opt-btn" onclick="checkMCQ(this, false, 'q2', 'İzin değiştirme işlemi chmod ile yapılır, ls yalnızca listeleme yapar.')">ls -la dosya izinlerini düzenler.</button>
+    </div>
+    <div class="feedback" id="fb-q2"></div>
+  </div>
+
+  <div class="card" data-q="q3">
+    <span class="badge hard">Zor</span>
+    <p class="q-text">3. <code>~/.bashrc</code> dosyanın en altına <code>source ~/ros2_ws/install/setup.bash</code> satırını ekledin ve dosyayı kaydettin. Ancak <u>halihazırda açık olan</u> terminalde kendi paketin hâlâ görünmüyor. En doğru neden ve çözüm nedir?</p>
+    <div class="options">
+      <button class="opt-btn" onclick="checkMCQ(this, false, 'q3', 'Ubuntu yeniden başlatmak gerekmez; ~/.bashrc yalnızca yeni terminal oturumlarında otomatik okunur.')">Ubuntu işletim sistemini tamamen yeniden başlatman gerekir.</button>
+      <button class="opt-btn" onclick="checkMCQ(this, true, 'q3', 'Harika! ~/.bashrc sadece yeni terminal açıldığında otomatik çalışır. Mevcut terminali güncellemek için source ~/.bashrc çalıştırılmalıdır.')">~/.bashrc yalnızca yeni terminal açıldığında okunur; mevcut terminalde <code>source ~/.bashrc</code> çalıştırmalısın.</button>
+      <button class="opt-btn" onclick="checkMCQ(this, false, 'q3', 'Underlay (/opt/ros/humble) önce, Overlay (ros2_ws) sonra yüklenmelidir; tersi sorun yaratır.')">Önce workspace, sonra /opt/ros/humble source edilmelidir.</button>
+    </div>
+    <div class="feedback" id="fb-q3"></div>
+  </div>
+
+  <!-- SECTION 2: TRUE / FALSE -->
+  <h2 class="section-title">2. Doğru / Yanlış</h2>
+
+  <div class="card" data-q="q4">
+    <span class="badge easy">Kolay</span>
+    <p class="q-text">4. Linux terminalinde <code>rm</code> komutuyla silinen dosyalar Ubuntu Çöp Kutusu'na (Trash) taşınır ve oradan geri alınabilir.</p>
+    <div class="options">
+      <button class="opt-btn" onclick="checkMCQ(this, false, 'q4', 'Yanlış! rm komutu dosyaları kalıcı olarak siler, çöp kutusu yoktur. Bu yüzden özellikle rm -r kullanırken dikkatli olunmalıdır.')">Doğru</button>
+      <button class="opt-btn" onclick="checkMCQ(this, true, 'q4', 'Doğru tespit! Terminaldeki rm komutu geri dönüşüm kutusuna göndermez, doğrudan kalıcı siler.')">Yanlış</button>
+    </div>
+    <div class="feedback" id="fb-q4"></div>
+  </div>
+
+  <div class="card" data-q="q5">
+    <span class="badge med">Orta</span>
+    <p class="q-text">5. <code>cd ~/ROS2_Engineering</code> komutu, terminalde o an hangi klasörde olursan ol seni <code>/home/bayram/ROS2_Engineering</code> dizinine götürür.</p>
+    <div class="options">
+      <button class="opt-btn" onclick="checkMCQ(this, true, 'q5', 'Doğru! ~ işareti her zaman kullanıcının ev dizinine (/home/bayram) karşılık gelir.')">Doğru</button>
+      <button class="opt-btn" onclick="checkMCQ(this, false, 'q5', 'Yanlış; ~ her zaman /home/bayram ev dizinini temsil ettiği için nerede olursan ol aynı yere gider.')">Yanlış</button>
+    </div>
+    <div class="feedback" id="fb-q5"></div>
+  </div>
+
+  <!-- SECTION 3: COMMAND COMPLETION -->
+  <h2 class="section-title">3. Komut Tamamlama (Terminal Pratiği)</h2>
+
+  <div class="card">
+    <span class="badge med">Orta</span>
+    <p class="q-text">6. Şu an <code>/home/bayram/ROS2_Engineering/01_Linux_and_Terminal</code> klasöründesin. <u>Mutlak yol kullanmadan (göreli yol ile)</u> tek bir <code>cd</code> komutuyla <code>00_Roadmap</code> klasörüne nasıl geçersin?</p>
+    <div class="input-row">
+      <input type="text" id="inp-q6" placeholder="Komutu yazın... (örn: cd ...)">
+      <button class="action-btn" onclick="checkInput('q6', ['cd ../00_Roadmap', 'cd ../00_Roadmap/'], 'Mükemmel! .. ile ROS2_Engineering üst klasörüne çıkıp /00_Roadmap içine girdin.', 'İpucu: Önce bir üst klasöre (..) çıkıp ardından /00_Roadmap eklemelisin. Doğrusu: cd ../00_Roadmap')">Kontrol Et</button>
+    </div>
+    <div class="feedback" id="fb-q6"></div>
+  </div>
+
+  <div class="card">
+    <span class="badge hard">Zor</span>
+    <p class="q-text">7. Henüz var olmayan <code>a/b/c</code> iç içe klasör yapısını tek seferde hata almadan oluşturmak için hangi komutu ve parametreyi yazarsın?</p>
+    <div class="input-row">
+      <input type="text" id="inp-q7" placeholder="Komutu yazın...">
+      <button class="action-btn" onclick="checkInput('q7', ['mkdir -p a/b/c', 'mkdir -p a/b/c/'], 'Harika! -p (parents) parametresi ara klasörler yoksa otomatik oluşturur.', 'İpucu: mkdir komutuna parents parametresi eklemelisin. Doğrusu: mkdir -p a/b/c')">Kontrol Et</button>
+    </div>
+    <div class="feedback" id="fb-q7"></div>
+  </div>
+
+  <!-- SECTION 4: OUTPUT PREDICTION -->
+  <h2 class="section-title">4. Çıktı Tahmini</h2>
+
+  <div class="card" data-q="q8">
+    <span class="badge med">Orta</span>
+    <p class="q-text">8. Bir kullanıcı sırasıyla aşağıdaki komutları çalıştırıyor. Son satırdaki <code>pwd</code> komutunun çıktısı ne olur?</p>
+    <pre>cd ~
+mkdir -p test_alani/sensor
+cd test_alani/sensor
+cd ..
+pwd</pre>
+    <div class="options">
+      <button class="opt-btn" onclick="checkMCQ(this, false, 'q8', 'cd .. komutu sensor klasöründen bir üst klasöre çıkardı.')">/home/bayram/test_alani/sensor</button>
+      <button class="opt-btn" onclick="checkMCQ(this, true, 'q8', 'Doğru! sensor klasörüne girip cd .. ile bir üste çıktığın için /home/bayram/test_alani konumundasın.')">/home/bayram/test_alani</button>
+      <button class="opt-btn" onclick="checkMCQ(this, false, 'q8', 'Tek bir cd .. sadece bir seviye yukarı çıkar.')">/home/bayram</button>
+    </div>
+    <div class="feedback" id="fb-q8"></div>
+  </div>
+
+  <!-- SECTION 5: CONCEPT MATCHING -->
+  <h2 class="section-title">5. Kavram Eşleştirme (2 Puan)</h2>
+  <div class="card">
+    <span class="badge easy">Pekiştirme</span>
+    <p class="q-text">9–10. Soldan bir terim seç, ardından sağdan doğru açıklamasına tıkla:</p>
+    <div class="match-grid">
+      <div class="match-col" id="left-col">
+        <button class="match-item" data-key="underlay" onclick="selectLeft(this)">Underlay (<code>/opt/ros/humble</code>)</button>
+        <button class="match-item" data-key="overlay" onclick="selectLeft(this)">Overlay (<code>~/ros2_ws/install</code>)</button>
+        <button class="match-item" data-key="bashrc" onclick="selectLeft(this)"><code>~/.bashrc</code></button>
+        <button class="match-item" data-key="printenv" onclick="selectLeft(this)"><code>printenv | grep -i ros</code></button>
+      </div>
+      <div class="match-col" id="right-col">
+        <button class="match-item" data-key="bashrc" onclick="selectRight(this)">Her yeni terminal açıldığında otomatik çalışan ayar dosyası</button>
+        <button class="match-item" data-key="printenv" onclick="selectRight(this)">Aktif ROS 2 ortam değişkenlerini filtreleyip listeler</button>
+        <button class="match-item" data-key="overlay" onclick="selectRight(this)">Temel ROS 2 üzerine eklenen kendi yazdığın paket katmanı</button>
+        <button class="match-item" data-key="underlay" onclick="selectRight(this)">Sistemin temel ROS 2 dağıtım ve çekirdek paket katmanı</button>
+      </div>
+    </div>
+    <div class="feedback" id="fb-match"></div>
+  </div>
+</div>
+
+<script>
+  let score = 0;
+  const answered = {};
+
+  function addScore(points) {
+    score += points;
+    document.getElementById('score').textContent = score;
+  }
+
+  function checkMCQ(btn, isCorrect, qId, explanation) {
+    if (answered[qId]) return;
+    answered[qId] = true;
+    const card = btn.closest('.card');
+    card.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+    const fb = document.getElementById('fb-' + qId);
+    if (isCorrect) {
+      btn.classList.add('correct');
+      fb.className = 'feedback show ok';
+      fb.innerHTML = '✔ ' + explanation;
+      addScore(1);
+    } else {
+      btn.classList.add('wrong');
+      fb.className = 'feedback show err';
+      fb.innerHTML = '✘ ' + explanation;
+    }
+  }
+
+  function checkInput(qId, validAnswers, okMsg, errMsg) {
+    if (answered[qId]) return;
+    const val = document.getElementById('inp-' + qId).value.trim().replace(/\s+/g, ' ');
+    const fb = document.getElementById('fb-' + qId);
+    if (validAnswers.includes(val)) {
+      answered[qId] = true;
+      fb.className = 'feedback show ok';
+      fb.innerHTML = '✔ ' + okMsg;
+      addScore(1);
+    } else {
+      fb.className = 'feedback show err';
+      fb.innerHTML = '✘ ' + errMsg;
+    }
+  }
+
+  let selectedLeftBtn = null;
+  let matchedCount = 0;
+  let matchAwarded = false;
+
+  function selectLeft(btn) {
+    if (btn.classList.contains('matched')) return;
+    document.querySelectorAll('#left-col .match-item').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedLeftBtn = btn;
+  }
+
+  function selectRight(btn) {
+    if (!selectedLeftBtn || btn.classList.contains('matched')) return;
+    const fb = document.getElementById('fb-match');
+    if (selectedLeftBtn.dataset.key === btn.dataset.key) {
+      selectedLeftBtn.classList.remove('selected');
+      selectedLeftBtn.classList.add('matched');
+      btn.classList.add('matched');
+      selectedLeftBtn = null;
+      matchedCount++;
+      fb.className = 'feedback show ok';
+      fb.innerHTML = '✔ Doğru eşleştirme! (' + matchedCount + '/4)';
+      if (matchedCount === 4 && !matchAwarded) {
+        matchAwarded = true;
+        addScore(2);
+        fb.innerHTML = '✔ Tebrikler! Tüm kavramları doğru eşleştirdin (+2 puan).';
+      }
+    } else {
+      fb.className = 'feedback show err';
+      fb.innerHTML = '✘ Bu ikisi eşleşmiyor, tekrar dene.';
+    }
+  }
+</script>
+</body>
+</html>
