@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birim 1.5 – Etkileşimli Çalışma Materyali | Ağ, IPC &amp; DDS</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --border: #334155;
+    --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8;
+    --ok: #22c55e; --err: #ef4444; --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px; background: var(--bg); color: var(--text);
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; line-height: 1.6;
+  }
+  .container { max-width: 900px; margin: 0 auto; }
+  header {
+    background: linear-gradient(135deg, #0369a1, #4338ca);
+    padding: 24px 28px; border-radius: 14px; margin-bottom: 24px;
+  }
+  header h1 { margin: 0 0 6px; font-size: 1.6rem; }
+  header p { margin: 0; color: #e0f2fe; font-size: 0.95rem; }
+  .score-bar {
+    position: sticky; top: 12px; z-index: 10;
+    background: rgba(30, 41, 59, 0.95); backdrop-filter: blur(8px);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 18px; margin-bottom: 24px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .badge {
+    display: inline-block; padding: 2px 10px; border-radius: 999px;
+    font-size: 0.75rem; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;
+  }
+  .easy { background: #14532d; color: #86efac; }
+  .med { background: #78350f; color: #fde68a; }
+  .hard { background: #7f1d1d; color: #fca5a5; }
+  .section-title {
+    margin: 30px 0 12px; font-size: 1.25rem; color: var(--accent);
+    border-bottom: 1px solid var(--border); padding-bottom: 6px;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px 20px; margin-bottom: 16px;
+  }
+  .q-text { font-weight: 600; margin: 0 0 12px; }
+  code, pre {
+    background: #0f172a; color: #7dd3fc; padding: 2px 6px;
+    border-radius: 5px; font-family: 'Fira Code', Consolas, monospace; font-size: 0.92em;
+  }
+  pre { padding: 12px; overflow-x: auto; border: 1px solid var(--border); }
+  .options { display: grid; gap: 8px; }
+  .opt-btn {
+    text-align: left; background: #0f172a; color: var(--text);
+    border: 1px solid var(--border); padding: 10px 14px; border-radius: 8px;
+    cursor: pointer; font-size: 0.95rem; transition: 0.15s;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: #172554; }
+  .opt-btn.correct { border-color: var(--ok); background: rgba(34,197,94,0.18); color: #bbf7d0; }
+  .opt-btn.wrong { border-color: var(--err); background: rgba(239,68,68,0.18); color: #fecaca; }
+  .feedback {
+    margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 0.9rem; display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: rgba(34,197,94,0.14); border-left: 4px solid var(--ok); color: #dcfce7; }
+  .feedback.err { background: rgba(239,68,68,0.14); border-left: 4px solid var(--err); color: #fee2e2; }
+  .input-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  input[type="text"] {
+    flex: 1; min-width: 220px; background: #0f172a; color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+    font-family: Consolas, monospace; font-size: 0.95rem;
+  }
+  .action-btn {
+    background: var(--accent); color: #0f172a; border: none; border-radius: 8px;
+    padding: 10px 16px; font-weight: 700; cursor: pointer;
+  }
+  .action-btn:hover { opacity: 0.9; }
+  .reset-btn {
+    background: #334155; color: var(--text); border: none; border-radius: 8px;
+    padding: 8px 14px; font-weight: 600; cursor: pointer;
+  }
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .match-col { display: flex; flex-direction: column; gap: 8px; }
+  .match-item {
+    background: #0f172a; border: 1px solid var(--border); color: var(--text);
+    padding: 10px 12px; border-radius: 8px; cursor: pointer; text-align: left;
+  }
+  .match-item.selected { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56,189,248,0.3); }
+  .match-item.matched { border-color: var(--ok); background: rgba(34,197,94,0.15); cursor: default; }
+  @media (max-width: 640px) { .match-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Birim 1.5 – Etkileşimli Çalışma ve Tekrar Testi</h1>
+    <p>Temel Bilgisayar Ağları, IPC, TCP vs. UDP, DDS Multicast ve ROS 2 İzolasyon Değişkenleri</p>
+  </header>
+
+  <div class="score-bar">
+    <div><strong>Toplam Puan:</strong> <span id="score">0</span> / <span id="total">10</span></div>
+    <button class="reset-btn" onclick="location.reload()">Testi Sıfırla</button>
+  </div>
+
+  <!-- SECTION 1: MCQ -->
+  <h2 class="section-title">1. Çoktan Seçmeli Sorular</h2>
+
+  <div class="card" data-q="q1">
+    <span class="badge easy">Kolay</span>
+    <p class="q-text">1. Aynı bilgisayar üzerinde çalışan iki ROS 2 düğümü, Wi-Fi ve internet tamamen kapalıyken hangi IP adresi üzerinden haberleşir?</p>
+    <div class="options">
+      <button class="opt-btn" onclick="checkMCQ(this, false, 'q1', '8.8.8.8 Google DNS sunucusudur, internet gerektirir.')"><code>8.8.8.8</code></button>
+      <button class="opt-btn" onclick="checkMCQ(this, true, 'q1', 'Doğru! 127.0.0.1 (Localhost / Loopback) bilgisayarın kendi içi haberleşme adresidir ve internet gerektirmez.')"><code>127.0.0.1</code> (Localhost / <code>lo</code>)</button>
+      <button class="opt-btn" onclick="checkMCQ(this, false, 'q1', 'İnternet kapalıyken de yerel süreçler 127.0.0.1 üzerinden sorunsuz haberleşir.')">İnternet olmadan ROS 2 düğümleri haberleşemez.</button>
+    </div>
+    <div class="feedback" id="fb-q1"></div>
+  </div>
+
+  <div class="card" data-q="q2">
+    <span class="badge med">Orta</span>
+    <p class="q-text">2. Otonom araçta saniyede 30 kare üreten bir kameranın verisini taşırken neden TCP yerine UDP mantığı tercih edilir?</p>
+    <div class="options">
+      <button class="opt-btn" onclick="checkMCQ(this, false, 'q2', 'UDP kayıp paketi tekrar istemez; hızı tam olarak buradan gelir.')">UDP tüm kayıp paketleri otomatik olarak tekrar indirir.</button>
+      <button class="opt-btn" onclick="checkMCQ(this, true, 'q2', 'Tam isabet! Kaybolan eski bir kareyi beklemek yerine en güncel kareyi en düşük gecikmeyle işlemek gerçek zamanlı robotik için kritiktir.')">Kaybolan eski bir kareyi bekleyip gecikme yaratmak yerine, en güncel kareyi en düşük gecikmeyle iletir.</button>
+      <button class="opt-btn" onclick="checkMCQ(this, false, 'q2', 'TCP Ubuntu üzerinde sorunsuz çalışır; seçim tamamen gerçek zamanlı gecikme ihtiyacından kaynaklanır.')">Ubuntu üzerinde TCP çalışmaz.</button>
+    </div>
+    <div class="feedback" id="fb-q2"></div>
+  </div>
+
+  <div class="card" data-q="q3">
+    <span class="badge hard">Zor</span>
+    <p class="q-text">3. KATOT atölyesinde aynı Wi-Fi'daki arkadaşının robot verileri senin terminalinde görünmeye başladı. Kendi bilgisayarını tamamen izole edip yalnızca kendi içindeki (<code>127.0.0.1</code>) düğümleri görmek için hangisini yapmalısın?</p>
+    <div class="options">
+      <button class="opt-btn" onclick="checkMCQ(this, false, 'q3', '0 değeri yerel ağa açık olmak demektir.')"><code>export ROS_LOCALHOST_ONLY=0</code></button>
+      <button class="opt-btn" onclick="checkMCQ(this, true, 'q3', 'Harika! ROS_LOCALHOST_ONLY=1 trafiği tamamen 127.0.0.1 içine hapseder.')"><code>export ROS_LOCALHOST_ONLY=1</code></button>
+      <button class="opt-btn" onclick="checkMCQ(this, false, 'q3', 'Domain ID 0 varsayılan odadır; herkes varsayılan olarak 0 kullandığı için yine karışır.')"><code>export ROS_DOMAIN_ID=0</code></button>
+    </div>
+    <div class="feedback" id="fb-q3"></div>
+  </div>
+
+  <!-- SECTION 2: TRUE / FALSE -->
+  <h2 class="section-title">2. Doğru / Yanlış</h2>
+
+  <div class="card" data-q="q4">
+    <span class="badge easy">Kolay</span>
+    <p class="q-text">4. ROS 2'de tüm düğümlerin birbirini bulabilmesi için ROS 1'deki gibi <code>roscore</code> adında tek bir merkez sunucu çalıştırmak zorunludur.</p>
+    <div class="options">
+      <button class="opt-btn" onclick="checkMCQ(this, false, 'q4', 'Yanlış! ROS 2 merkezsizdir; düğümler DDS ve UDP Multicast kullanarak birbirini otomatik keşfeder.')">Doğru</button>
+      <button class="opt-btn" onclick="checkMCQ(this, true, 'q4', 'Doğru tespit! ROS 2 merkezsiz (DDS tabanlı) bir mimariye sahiptir; roscore yoktur.')">Yanlış</button>
+    </div>
+    <div class="feedback" id="fb-q4"></div>
+  </div>
+
+  <div class="card" data-q="q5">
+    <span class="badge med">Orta</span>
+    <p class="q-text">5. Gerçek otonom araçtaki Jetson bilgisayarına kendi laptopundan ROS 2 üzerinden bağlanmak istiyorsan, laptopunda <code>ROS_LOCALHOST_ONLY=1</code> ayarlı olmamalıdır.</p>
+    <div class="options">
+      <button class="opt-btn" onclick="checkMCQ(this, true, 'q5', 'Doğru! ROS_LOCALHOST_ONLY=1 aktifken bilgisayarın yerel ağdaki diğer cihazları göremez; gerçek araca bağlanırken 0 olmalıdır.')">Doğru</button>
+      <button class="opt-btn" onclick="checkMCQ(this, false, 'q5', 'Yanlış; 1 değeri dış ağla iletişimi tamamen kapatır.')">Yanlış</button>
+    </div>
+    <div class="feedback" id="fb-q5"></div>
+  </div>
+
+  <!-- SECTION 3: COMMAND COMPLETION -->
+  <h2 class="section-title">3. Komut Tamamlama (Terminal Pratiği)</h2>
+
+  <div class="card">
+    <span class="badge med">Orta</span>
+    <p class="q-text">6. Mevcut terminalde ROS 2 oda numarasını <code>25</code> olarak ayarlayan <code>export</code> komutunu yaz:</p>
+    <div class="input-row">
+      <input type="text" id="inp-q6" placeholder="export ...">
+      <button class="action-btn" onclick="checkInput('q6', ['export ROS_DOMAIN_ID=25'], 'Mükemmel! Artık bu terminal yalnızca Domain 25 içindeki düğümlerle haberleşir.', 'İpucu: export ROS_DOMAIN_ID=25 şeklinde (eşittir etrafında boşluk olmadan) yazmalısın.')">Kontrol Et</button>
+    </div>
+    <div class="feedback" id="fb-q6"></div>
+  </div>
+
+  <div class="card">
+    <span class="badge med">Orta</span>
+    <p class="q-text">7. Localhost adresine (<code>127.0.0.1</code>) tam <code>3</code> adet ping paketi gönderip otomatik duracak komutu yaz:</p>
+    <div class="input-row">
+      <input type="text" id="inp-q7" placeholder="ping ...">
+      <button class="action-btn" onclick="checkInput('q7', ['ping -c 3 127.0.0.1', 'ping 127.0.0.1 -c 3'], 'Harika! -c 3 parametresi 3 paketten sonra ping komutunu otomatik sonlandırır.', 'İpucu: ping -c 3 127.0.0.1')">Kontrol Et</button>
+    </div>
+    <div class="feedback" id="fb-q7"></div>
+  </div>
+
+  <!-- SECTION 4: DEBUGGING -->
+  <h2 class="section-title">4. Hata Analizi (Debugging)</h2>
+
+  <div class="card" data-q="q8">
+    <span class="badge hard">Zor</span>
+    <p class="q-text">8. Terminal 1'de <code>ROS_DOMAIN_ID=15</code>, Terminal 2'de ise <code>ROS_DOMAIN_ID</code> hiç ayarlanmamış (varsayılan) durumda. İki terminalde çalışan ROS 2 düğümleri neden birbirini görmüyor?</p>
+    <div class="options">
+      <button class="opt-btn" onclick="checkMCQ(this, false, 'q8', 'Aynı bilgisayarda internet bağlantısı gerekmez.')">İnternet bağlantısı kopmuştur.</button>
+      <button class="opt-btn" onclick="checkMCQ(this, true, 'q8', 'Tam isabet! Terminal 1 Domain 15 odasında, Terminal 2 ise varsayılan Domain 0 odasındadır. Farklı Domain ID’ler birbirini göremez.')">Terminal 1 <strong>Domain 15</strong>'te, Terminal 2 ise varsayılan <strong>Domain 0</strong>'da olduğu için farklı sanal odalardalar.</button>
+      <button class="opt-btn" onclick="checkMCQ(this, false, 'q8', 'ROS 2 düğümleri aynı bilgisayarda sınırsız terminalde haberleşebilir.')">ROS 2 aynı anda iki terminalde çalışamaz.</button>
+    </div>
+    <div class="feedback" id="fb-q8"></div>
+  </div>
+
+  <!-- SECTION 5: CONCEPT MATCHING -->
+  <h2 class="section-title">5. Kavram Eşleştirme (2 Puan)</h2>
+  <div class="card">
+    <span class="badge easy">Pekiştirme</span>
+    <p class="q-text">9–10. Soldan bir kavram seç, ardından sağdan doğru açıklamasına tıkla:</p>
+    <div class="match-grid">
+      <div class="match-col" id="left-col">
+        <button class="match-item" data-key="ip" onclick="selectLeft(this)">IP Adresi</button>
+        <button class="match-item" data-key="port" onclick="selectLeft(this)">Port Numarası</button>
+        <button class="match-item" data-key="dds" onclick="selectLeft(this)">DDS + Multicast</button>
+        <button class="match-item" data-key="ipc" onclick="selectLeft(this)">IPC (Süreçler Arası İletişim)</button>
+      </div>
+      <div class="match-col" id="right-col">
+        <button class="match-item" data-key="dds" onclick="selectRight(this)">ROS 2 düğümlerinin merkez sunucu olmadan birbirini otomatik keşfetmesi</button>
+        <button class="match-item" data-key="ipc" onclick="selectRight(this)">Aynı bilgisayardaki bağımsız programların birbiriyle veri paylaşması</button>
+        <button class="match-item" data-key="ip" onclick="selectRight(this)">Ağdaki bir bilgisayarı benzersiz tanımlayan bina adresi</button>
+        <button class="match-item" data-key="port" onclick="selectRight(this)">Aynı bilgisayardaki doğru programı (daireyi) hedefleyen numara</button>
+      </div>
+    </div>
+    <div class="feedback" id="fb-match"></div>
+  </div>
+</div>
+
+<script>
+  let score = 0;
+  const answered = {};
+
+  function addScore(points) {
+    score += points;
+    document.getElementById('score').textContent = score;
+  }
+
+  function checkMCQ(btn, isCorrect, qId, explanation) {
+    if (answered[qId]) return;
+    answered[qId] = true;
+    const card = btn.closest('.card');
+    card.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+    const fb = document.getElementById('fb-' + qId);
+    if (isCorrect) {
+      btn.classList.add('correct');
+      fb.className = 'feedback show ok';
+      fb.innerHTML = '✔ ' + explanation;
+      addScore(1);
+    } else {
+      btn.classList.add('wrong');
+      fb.className = 'feedback show err';
+      fb.innerHTML = '✘ ' + explanation;
+    }
+  }
+
+  function checkInput(qId, validAnswers, okMsg, errMsg) {
+    if (answered[qId]) return;
+    const val = document.getElementById('inp-' + qId).value.trim().replace(/\s+/g, ' ');
+    const fb = document.getElementById('fb-' + qId);
+    if (validAnswers.includes(val)) {
+      answered[qId] = true;
+      fb.className = 'feedback show ok';
+      fb.innerHTML = '✔ ' + okMsg;
+      addScore(1);
+    } else {
+      fb.className = 'feedback show err';
+      fb.innerHTML = '✘ ' + errMsg;
+    }
+  }
+
+  let selectedLeftBtn = null;
+  let matchedCount = 0;
+  let matchAwarded = false;
+
+  function selectLeft(btn) {
+    if (btn.classList.contains('matched')) return;
+    document.querySelectorAll('#left-col .match-item').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedLeftBtn = btn;
+  }
+
+  function selectRight(btn) {
+    if (!selectedLeftBtn || btn.classList.contains('matched')) return;
+    const fb = document.getElementById('fb-match');
+    if (selectedLeftBtn.dataset.key === btn.dataset.key) {
+      selectedLeftBtn.classList.remove('selected');
+      selectedLeftBtn.classList.add('matched');
+      btn.classList.add('matched');
+      selectedLeftBtn = null;
+      matchedCount++;
+      fb.className = 'feedback show ok';
+      fb.innerHTML = '✔ Doğru eşleştirme! (' + matchedCount + '/4)';
+      if (matchedCount === 4 && !matchAwarded) {
+        matchAwarded = true;
+        addScore(2);
+        fb.innerHTML = '✔ Tebrikler! Tüm kavramları doğru eşleştirdin (+2 puan).';
+      }
+    } else {
+      fb.className = 'feedback show err';
+      fb.innerHTML = '✘ Bu ikisi eşleşmiyor, tekrar dene.';
+    }
+  }
+</script>
+</body>
+</html>

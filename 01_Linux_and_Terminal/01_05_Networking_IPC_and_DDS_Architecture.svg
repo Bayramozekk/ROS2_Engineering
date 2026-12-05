@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#4ade80"/>
+    </marker>
+    <marker id="arrowAmber" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="720" fill="url(#bg)" rx="16"/>
+
+  <!-- Header -->
+  <text x="600" y="48" text-anchor="middle" fill="#f8fafc" font-size="26" font-weight="700">Birim 1.5: Bilgisayar Ağları, IPC ve ROS 2 DDS Haberleşme Mimarisi</text>
+  <text x="600" y="74" text-anchor="middle" fill="#94a3b8" font-size="14">ROS 2 Humble Hawksbill • Dağıtık Sistemler • TCP vs UDP • ROS_DOMAIN_ID &amp; Localhost İzolasyonu</text>
+
+  <!-- TOP PANEL: DDS & MULTICAST DISCOVERY -->
+  <rect x="30" y="98" width="1140" height="260" rx="14" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+  <text x="55" y="130" fill="#38bdf8" font-size="17" font-weight="700">1. ROS 2 DDS Otomatik Keşif (Merkez Sunucu / roscore Yoktur)</text>
+
+  <!-- Node A -->
+  <rect x="60" y="155" width="250" height="120" rx="12" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2"/>
+  <text x="185" y="185" text-anchor="middle" fill="#e0f2fe" font-size="16" font-weight="700">Süreç A: lidar_node</text>
+  <text x="185" y="210" text-anchor="middle" fill="#bae6fd" font-size="13">IP: 10.34.17.59 (veya 127.0.0.1)</text>
+  <text x="185" y="232" text-anchor="middle" fill="#bae6fd" font-size="13">ROS_DOMAIN_ID = 42</text>
+  <text x="185" y="256" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="600">Yayın: /scan (Sensör Verisi)</text>
+
+  <!-- DDS Cloud / Network -->
+  <rect x="430" y="155" width="340" height="120" rx="12" fill="#1e1b4b" stroke="#818cf8" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="600" y="185" text-anchor="middle" fill="#e0e7ff" font-size="16" font-weight="700">DDS Katmanı + UDP Multicast</text>
+  <text x="600" y="212" text-anchor="middle" fill="#c7d2fe" font-size="13">Yerel Ağ (Wi-Fi / Ethernet) veya Loopback (lo)</text>
+  <text x="600" y="236" text-anchor="middle" fill="#a5b4fc" font-size="12">• Aynı DOMAIN_ID içindeki düğümler birbirini bulur</text>
+  <text x="600" y="256" text-anchor="middle" fill="#a5b4fc" font-size="12">• Keşiften sonra doğrudan uçtan uca veri akar</text>
+
+  <!-- Node B -->
+  <rect x="890" y="155" width="250" height="120" rx="12" fill="#14532d" stroke="#4ade80" stroke-width="2"/>
+  <text x="1015" y="185" text-anchor="middle" fill="#dcfce7" font-size="16" font-weight="700">Süreç B: engel_node</text>
+  <text x="1015" y="210" text-anchor="middle" fill="#bbf7d0" font-size="13">IP: 10.34.17.60 (veya 127.0.0.1)</text>
+  <text x="1015" y="232" text-anchor="middle" fill="#bbf7d0" font-size="13">ROS_DOMAIN_ID = 42</text>
+  <text x="1015" y="256" text-anchor="middle" fill="#86efac" font-size="12" font-weight="600">Dinleme: /scan (Anlık İşleme)</text>
+
+  <!-- Arrows -->
+  <line x1="310" y1="215" x2="422" y2="215" stroke="#38bdf8" stroke-width="3" marker-end="url(#arrowBlue)"/>
+  <line x1="770" y1="215" x2="882" y2="215" stroke="#4ade80" stroke-width="3" marker-end="url(#arrowGreen)"/>
+
+  <!-- Bottom note in Top Panel -->
+  <rect x="60" y="294" width="1080" height="44" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="600" y="321" text-anchor="middle" fill="#cbd5e1" font-size="13">Adresleme Mantığı:  <tspan fill="#38bdf8" font-weight="700">IP Adresi</tspan> = Bina Adresi (Cihaz)   |   <tspan fill="#4ade80" font-weight="700">Port</tspan> = Daire Numarası (Program)   |   <tspan fill="#fbbf24" font-weight="700">127.0.0.1 (lo)</tspan> = Ev İçi İletişim (İnternetsiz)</text>
+
+  <!-- BOTTOM LEFT PANEL: TCP vs UDP -->
+  <rect x="30" y="380" width="555" height="310" rx="14" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+  <text x="55" y="412" fill="#fbbf24" font-size="17" font-weight="700">2. TCP vs. UDP (Robotikte Protokol Seçimi)</text>
+
+  <!-- TCP Box -->
+  <rect x="55" y="432" width="505" height="108" rx="10" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+  <text x="75" y="458" fill="#f8fafc" font-size="15" font-weight="700">TCP (Transmission Control Protocol) — Güvenilir ama Yavaş</text>
+  <text x="75" y="482" fill="#cbd5e1" font-size="13">• Bağlantı kurar, her paketin ulaştığını tek tek onaylatır.</text>
+  <text x="75" y="503" fill="#cbd5e1" font-size="13">• Kayıp paket gelene kadar sırayı bekletir (yüksek gecikme).</text>
+  <text x="75" y="524" fill="#94a3b8" font-size="12">Kullanım: Web (HTTPS), dosya indirme, git push.</text>
+
+  <!-- UDP Box -->
+  <rect x="55" y="556" width="505" height="114" rx="10" fill="#064e3b" stroke="#34d399" stroke-width="2"/>
+  <text x="75" y="582" fill="#ecfdf5" font-size="15" font-weight="700">UDP (User Datagram Protocol) — ROS 2 Varsayılanı</text>
+  <text x="75" y="606" fill="#d1fae5" font-size="13">• Bağlantı beklemeden paketi doğrudan gönderir (en düşük gecikme).</text>
+  <text x="75" y="627" fill="#d1fae5" font-size="13">• Eski kayıp kamera/LiDAR karesini beklemez, en güncel kareyi işler.</text>
+  <text x="75" y="650" fill="#6ee7b7" font-size="12" font-weight="600">Kullanım: Canlı Kamera, LiDAR, IMU ve gerçek zamanlı robotik akış.</text>
+
+  <!-- BOTTOM RIGHT PANEL: ISOLATION VARIABLES -->
+  <rect x="615" y="380" width="555" height="310" rx="14" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+  <text x="640" y="412" fill="#4ade80" font-size="17" font-weight="700">3. KATOT Atölye İzolasyonu (Ortam Değişkenleri)</text>
+
+  <!-- Domain ID Box -->
+  <rect x="640" y="432" width="505" height="108" rx="10" fill="#172554" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="660" y="458" fill="#eff6ff" font-size="15" font-weight="700">export ROS_DOMAIN_ID=42  (0 – 101 Arası)</text>
+  <text x="660" y="482" fill="#bfdbfe" font-size="13">• Aynı Wi-Fi ağında farklı ekiplerin verilerinin karışmasını önler.</text>
+  <text x="660" y="503" fill="#bfdbfe" font-size="13">• Yalnızca aynı oda numarasına (Domain ID) sahip cihazlar haberleşir.</text>
+  <text x="660" y="524" fill="#93c5fd" font-size="12">Varsayılan değer: 0 (Ayarlanmazsa herkes Domain 0'da buluşur).</text>
+
+  <!-- Localhost Only Box -->
+  <rect x="640" y="556" width="505" height="114" rx="10" fill="#451a03" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="660" y="582" fill="#fef3c7" font-size="15" font-weight="700">export ROS_LOCALHOST_ONLY=1  (0 veya 1)</text>
+  <text x="660" y="606" fill="#fde68a" font-size="13">• 1 → Trafiği yalnızca kendi bilgisayarına (127.0.0.1) hapseder.</text>
+  <text x="660" y="627" fill="#fde68a" font-size="13">• 0 → Yerel ağa açık (gerçek araç / Jetson bağlantısı için 0 olmalı!).</text>
+  <text x="660" y="650" fill="#fbbf24" font-size="12" font-weight="600">Kontrol: ip -brief a   |   ping -c 3 127.0.0.1   |   printenv | grep -i ros</text>
+</svg>
